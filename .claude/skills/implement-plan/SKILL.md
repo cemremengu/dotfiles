@@ -23,14 +23,14 @@ Read the plan and the code it touches until you can answer:
 ## 2. Split into tasks
 
 Each task is one coherent change a builder can finish and verify alone,
-usually one layer or feature slice (proto + Rust handler, a React screen,
+usually one layer or feature slice (proto + Go handler, a React screen,
 a migration). Prefer fewer, larger tasks over many small ones: every builder
 starts cold and re-reads context.
 
 For each task note its files and its dependencies on other tasks. Order:
 
 - Shared contracts first (protos, types, schemas, API shapes). Run
-  `npm --prefix web-local run generate` after proto changes so later tasks
+  `npm --prefix web run generate` after proto changes so later tasks
   see the generated code.
 - Tasks run in parallel only when their file sets do not overlap and
   neither needs the other's output. Otherwise run them in sequence.
@@ -68,10 +68,10 @@ command output), and any deviation from the plan or open question.
 
 Verification commands by area:
 
-- Rust: `cargo test -p <crate>`, `cargo clippy -p <crate>`
+- Go: `go test -tags duckdb_arrow ./internal/<pkg>/`, `go vet -tags duckdb_arrow ./internal/<pkg>/`
 - UI: `npx tsc -p tsconfig.app.json --noEmit`, `npm test`,
-  `npm run lint` (all in `web-local`; `npm run typecheck` is a no-op)
-- Protos: `buf lint`, then `npm --prefix web-local run generate`
+  `npm run lint` (all in `web`; `npm run typecheck` is a no-op)
+- Protos: `buf lint`, then `npm --prefix web run generate`
 
 Builders run in the background. Wait for their completion notifications;
 never assume or predict a result. Spawn independent tasks in one message.
